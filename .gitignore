@@ -2,6 +2,10 @@
 __pycache__/
 *.py[cod]
 
+# IDE / Editor settings
+.vscode/
+.idea/
+
 # Virtual environments
 .venv/
 venv/
