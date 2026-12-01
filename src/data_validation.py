@@ -1,96 +1,35 @@
 # %%
 import pandas as pd
 from pandas.errors import EmptyDataError
+from pathlib import Path
 import logging
-import glob
-import os
 
 # %%
-YFINANCE_PATH = r"C:\Users\Aamir Bin Abbas\Desktop\Research & Thesis\Stock-Price-Predictor-Close--LSTM\data\raw\yahoo_finance"  # top 20 csv files downloaded from nasdaq ticker
-SECTOR_WISE_PATH = r"C:\Users\Aamir Bin Abbas\Desktop\Research & Thesis\Stock-Price-Predictor-Close--LSTM\data\raw\yahoo_finance\sector_wise_csv"  # 12 unique sector wise csv files
-PROCESSED_PATH = r"C:\Users\Aamir Bin Abbas\Desktop\Research & Thesis\Stock-Price-Predictor-Close--LSTM\data\processed"  # process folder path
+PROJECT_ROOT = Path.cwd().parent
 
+# top 20 csv files downloaded from nasdaq ticker
+YFINANCE_PATH: Path = (
+    PROJECT_ROOT
+    / 'data'
+    / 'raw'
+    / 'yahoo_finance'
+)
 
-# %%
-def path_profile(directory_path: str) -> dict | None:
-    """A miscellaneous function to check the availability of csv files and their full directory
+# 12 unique sector wise csv files
+SECTOR_WISE_PATH: Path = (
+    PROJECT_ROOT
+    / 'data'
+    / 'raw'
+    / 'yahoo_finance'
+    / 'sector_wise_csv'
+)
 
-    Args:
-        directory_path (str): path of the folder to inspect
-
-    Returns:
-        dict|None: returns a dictionary if all the directory or desired to be viewed else None
-    """
-    try:
-        folder_metadata = {}
-
-        search_pattern = os.path.join(directory_path, "*.csv")
-
-        csv_file_paths = glob.glob(search_pattern)
-
-        folder_metadata = {
-            "path_provided": directory_path,
-            "csv_exists": bool(csv_file_paths),
-            "number_of_files": len(csv_file_paths),
-        }
-
-        show_paths_input = (
-            str(input("Provide Yes/No for file paths : ")).strip().lower()
-        )
-
-        match show_paths_input:
-            case "yes":
-                print(csv_file_paths)
-            case "no":
-                print("Operation Completed")
-            case _:
-                print("Operation Completed")
-
-        return folder_metadata
-
-    except Exception as e:
-        print(f"Unexpected Error Occurred : {e}")
-
-        return None
-
-
-# %%
-"""# to inspect dataframe quickly and validate the expected structure of stock data
-
-def get_df_profile(dataset:pd.DataFrame) -> dict|None:
-    try:
-        data_profile = {}
-
-        data_profile['shape'] = dataset.shape
-
-        data_profile['size'] = dataset.size
-
-        data_profile['column_names'] = list(dataset.columns)
-
-        data_profile['duplicates_rows'] = dataset.duplicated().sum() # duplicate rows across whole dataset
-
-        data_profile['duplicate_columns'] = dataset.T.duplicated().sum()
-
-        data_profile['missing_values_whole'] = dataset.isna().sum().sum() # this is across whole dataset and return sum
-
-        data_profile['missing_values_pct'] = (dataset.isna().sum().sum() / (dataset.shape[0]*dataset.shape[1])) * 100 # this is across whole dataset and return percentage
-
-        for col in dataset.columns:
-            data_profile[col] = dataset[col].max() # returns max value from each columns
-            data_profile[col] = dataset[col].min() # returns max value from each columns
-            data_profile[col] = dataset[col].dtype # data type of each column
-
-        #data_profile['start_data'] = dataset['Date'].min()
-        #data_profile['end_data'] = dataset['Date'].max()
-
-        return data_profile
-
-    except (ZeroDivisionError,IndexError,ValueError,TypeError) as e:
-        print(f' Unexpected Error occurred : {e}')
-
-        return None
-
-# all datasets downloaded from yfinance has their 'Date' in row"""
+# process folder path
+PROCESSED_PATH: Path = (
+    PROJECT_ROOT
+    / 'data'
+    / 'processed'
+)
 
 
 # %%
@@ -113,10 +52,52 @@ def validate_dataframe(dataset: pd.DataFrame) -> None:
     if dataset.empty:
         raise EmptyDataError("The provided dataset is empty")
 
+# %%
+def path_profile(
+    directory_path: str | Path
+    ) -> dict:
+    
+    """A miscellaneous function to check the availability of csv files and their full directory(updated with Pathlib)
+
+    Args:
+        directory_path (str): path of the folder to inspect
+
+    Returns:
+        dict|None: returns a dictionary if all the directory or desired to be viewed else None
+    """
+
+    folder_metadata = {}
+
+    if isinstance(directory_path,str):
+        directory_path = Path(directory_path)
+    
+    csv_file_paths = list(directory_path.glob("*.csv"))
+
+    folder_metadata = {
+        "path_provided": directory_path,
+        "csv_exists": bool(csv_file_paths),
+        "number_of_files": len(csv_file_paths),
+    }
+
+    show_paths_input = (
+        str(input("Provide Yes/No for file paths : ")).strip().lower()
+    )
+
+    match show_paths_input:
+        case "yes":
+            print(csv_file_paths)
+        case "no":
+            print("Operation Completed")
+        case _:
+            print("Operation Completed")
+
+    return folder_metadata
+
 
 # %%
-# 1.0 : clearer code than before and in more detail inspection can be made
-def df_profile(dataset: pd.DataFrame) -> dict | None:
+def df_profile(
+    dataset: pd.DataFrame
+    ) -> dict:
     """
     Generate a structural profile of a DataFrame.
 
@@ -134,66 +115,68 @@ def df_profile(dataset: pd.DataFrame) -> dict | None:
     """
     validate_dataframe(dataset)
 
-    try:
-        data_profile = {"dataset_info": {}, "column_profile": {}, "index_info": {}}
-
-        data_profile["dataset_info"] = {
-            "shape": dataset.shape,
-            "size": dataset.size,
-            "column_names": dataset.columns.to_list(),
-            "duplicate_columns": dataset.T.duplicated().sum(),
-            "duplicate_rows": dataset.duplicated().sum(),
-            "memory_usage_bytes": dataset.memory_usage(deep=True).sum(),
-            "missing_values": dataset.isna().sum().sum(),
-            "missing_values_pct": (
-                dataset.isna().sum().sum() / dataset.size * 100
-                if dataset.size > 0
-                else 0
-            ),
+    data_profile = {
+        "dataset_info": {},
+        "column_profile": {}, 
+        "index_info": {}
         }
 
-        for col in dataset.columns:
-            data_profile["column_profile"][col] = {
-                "dtype": dataset[col].dtype,
-                "max": dataset[col].max(),
-                "min": dataset[col].min(),
-                "num_of_unique": dataset[col].nunique(),
-                "missing_values": dataset[col].isna().sum(),
-                "missing_values_pct": dataset[col].isna().mean() * 100,
-            }
+    # info of the dataset
+    data_profile["dataset_info"] = {
+        "shape": dataset.shape,
+        "size": dataset.size,
+        "column_names": dataset.columns.to_list(),
+        "duplicate_columns": dataset.T.duplicated().sum(),
+        "duplicate_rows": dataset.duplicated().sum(),
+        "memory_usage_bytes": dataset.memory_usage(deep=True).sum(),
+        "missing_values": dataset.isna().sum().sum(),
+        "missing_values_pct": (
+            dataset.isna().sum().sum() / dataset.size * 100
+            if dataset.size > 0
+            else 0
+        ),
+    }
 
-        data_profile["index_info"] = {
-            "index_name": dataset.index.name,
-            "index_type": type(dataset.index).__name__,
-            "index_dtype": dataset.index.dtype,
-            "index_unique": dataset.index.is_unique,
-            "index_min": dataset.index.min() if len(dataset) > 0 else None,
-            "index_max": dataset.index.max() if len(dataset) > 0 else None,
+    # column profile
+    for col in dataset.columns:
+        data_profile["column_profile"][col] = {
+            "dtype": dataset[col].dtype,
+            "max": dataset[col].max(),
+            "min": dataset[col].min(),
+            "num_of_unique": dataset[col].nunique(),
+            "missing_values": dataset[col].isna().sum(),
+            "missing_values_pct": dataset[col].isna().mean() * 100,
         }
 
-        return data_profile
+    #index info
+    data_profile["index_info"] = {
+        "index_name": dataset.index.name,
+        "index_type": type(dataset.index).__name__,
+        "index_dtype": dataset.index.dtype,
+        "index_unique": dataset.index.is_unique,
+        "index_min": dataset.index.min() if len(dataset) > 0 else None,
+        "index_max": dataset.index.max() if len(dataset) > 0 else None,
+    }
 
-    except (ZeroDivisionError, IndexError, ValueError, TypeError, KeyError) as e:
-        print(f"Unexpected Error occurred : {e}")
-
-        return None
+    return data_profile
 
 
 # %%
-def standardize_data(dataset: pd.DataFrame) -> pd.DataFrame:
+def standardize_data(
+    dataset: pd.DataFrame
+    ) -> pd.DataFrame:
     """
-    Standardizes the datasets for analysis (dataset specific).
+    Standardizes the datasets for analysis.
 
     Args:
         dataset (pd.DataFrame): DataFrame containing stock market data.
 
     Raises:
-        TypeError: If the provided dataset is not pandas dataframe.
+        TypeError: If the provided DataFrame is empty.
         EmptyDataError: If the provided dataset is empty
 
     Returns:
-        pd.DataFrame : a organized dataframe for stock analysis.
-        Note: This is not a general transformation function
+        pd.DataFrame : a organized dataframe for stock analysis and None upon failure
     """
 
     validate_dataframe(dataset)
@@ -228,10 +211,12 @@ def standardize_data(dataset: pd.DataFrame) -> pd.DataFrame:
         print(f"Unexpected Error Occurred : {e}")
         raise
 
-
 # %%
 # takes in dataframe column to give max,min ,mean,mode of a column series
-def column_profile(dataset: pd.DataFrame, columns_name: str) -> dict | None:
+def column_profile(
+    dataset: pd.DataFrame,
+    columns_name: str
+    ) -> dict:
     """
     Generates a dictionary containing metadata of the whole dataframe
 
@@ -242,7 +227,8 @@ def column_profile(dataset: pd.DataFrame, columns_name: str) -> dict | None:
     Raises:
         EmptyDataError: If the provided dataset is empty
         TypeError : if the dataset is not dataframe
-
+        ValueError : if no given column is found in the dataset
+        
     Returns:
         dict: a dictionary containing metadata.
 
@@ -252,115 +238,108 @@ def column_profile(dataset: pd.DataFrame, columns_name: str) -> dict | None:
 
     # check if the column exists
     if columns_name not in dataset.columns:
-        print(f'No such column was found "{columns_name}"')
-        return None
+        raise ValueError(f'No such column was found "{columns_name}"')
 
-    try:
-        column_summary = {}
 
-        # condition to make the function data type aware and perform specific calculations
-        if pd.api.types.is_numeric_dtype(
-            dataset[columns_name]
-        ):  # numerical calculation on numeric dtype condition
-            column_summary = {
-                "Company Ticker": dataset["Ticker"].iat[
-                    0
-                ],  # for understanding which company dataset is being analyzed
-                "Name of column": dataset[columns_name].name,
-                "Size of column": dataset[
-                    columns_name
-                ].size,  # including missing values
-                "Data Type of column": dataset[
-                    columns_name
-                ].dtypes,  # returns data type of the column
-                "Missing values": dataset[columns_name]
-                .isna()
-                .sum(),  # returns missing values count
-                "Max value in column": dataset[columns_name].max(),  # returns max value
-                "Min value in the column": dataset[
-                    columns_name
-                ].min(),  # return minimum value
-                "Average": dataset[columns_name].mean(),  # return average value
-                "Mode of the column": dataset[columns_name]
-                .mode()
-                .iloc[
-                    0
-                ],  # kept the first mode (frequent) value , remove iloc to change to series ,
-                "Standard Deviation": dataset[columns_name].std(),
-                "Number of Unique Values": dataset[
-                    columns_name
-                ].nunique(),  # return number of unique values
-                "Total duplicates": dataset[columns_name]
-                .duplicated()
-                .sum(),  # total duplicate values
-            }
+    column_summary = {}
 
-        elif pd.api.types.is_datetime64_any_dtype(
-            dataset[columns_name]
-        ):  # datetime calculation on date data type
-            column_summary = {
-                #'Company Ticker' : dataset['Ticker'].iat[0] , # for understanding which company dataset is being analyzed
-                "Name of column": dataset[columns_name].name,
-                "Size of column": dataset[
-                    columns_name
-                ].size,  # including missing values
-                "Data Type of column": dataset[
-                    columns_name
-                ].dtypes,  # returns data type of the column
-                "Missing values": dataset[columns_name]
-                .isna()
-                .sum(),  # returns missing values count
-                "Start date in the column": dataset[
-                    columns_name
-                ].min(),  # returns the start date
-                "End date in column": dataset[
-                    columns_name
-                ].max(),  # returns the end date
-                "Number of Unique dates": dataset[
-                    columns_name
-                ].nunique(),  # unique dates
-                "duplicate dates": dataset[columns_name]
-                .duplicated()
-                .sum(),  # total duplicate dates
-            }
+    # condition to make the function data type aware and perform specific calculations
+    if pd.api.types.is_numeric_dtype(
+        dataset[columns_name]
+    ):  # numerical calculation on numeric dtype condition
+        column_summary = {
+            "Company Ticker": dataset["Ticker"].iat[
+                0
+            ],  # for understanding which company dataset is being analyzed
+            "Name of column": dataset[columns_name].name,
+            "Size of column": dataset[
+                columns_name
+            ].size,  # including missing values
+            "Data Type of column": dataset[
+                columns_name
+            ].dtypes,  # returns data type of the column
+            "Missing values": dataset[columns_name]
+            .isna()
+            .sum(),  # returns missing values count
+            "Max value in column": dataset[columns_name].max(),  # returns max value
+            "Min value in the column": dataset[
+                columns_name
+            ].min(),  # return minimum value
+            "Average": dataset[columns_name].mean(),  # return average value
+            "Mode of the column": dataset[columns_name]
+            .mode()
+            .iloc[
+                0
+            ],  # kept the first mode (frequent) value , remove iloc to change to series ,
+            "Standard Deviation": dataset[columns_name].std(),
+            "Number of Unique Values": dataset[
+                columns_name
+            ].nunique(),  # return number of unique values
+            "Total duplicates": dataset[columns_name]
+            .duplicated()
+            .sum(),  # total duplicate values
+        }
 
-            # checking the number of weekdays and weekends in the date column 0-6 (where 5 and 6 are Saturday and Sunday)
-            weekend = dataset[columns_name].dt.day_of_week >= 5
-            column_summary["Weekends"] = weekend.sum()
-            column_summary["Weekdays"] = (~weekend).sum()
+    elif pd.api.types.is_datetime64_any_dtype(
+        dataset[columns_name]
+    ):  # datetime calculation on date data type
+        column_summary = {
+            #'Company Ticker' : dataset['Ticker'].iat[0] , # for understanding which company dataset is being analyzed
+            "Name of column": dataset[columns_name].name,
+            "Size of column": dataset[
+                columns_name
+            ].size,  # including missing values
+            "Data Type of column": dataset[
+                columns_name
+            ].dtypes,  # returns data type of the column
+            "Missing values": dataset[columns_name]
+            .isna()
+            .sum(),  # returns missing values count
+            "Start date in the column": dataset[
+                columns_name
+            ].min(),  # returns the start date
+            "End date in column": dataset[
+                columns_name
+            ].max(),  # returns the end date
+            "Number of Unique dates": dataset[
+                columns_name
+            ].nunique(),  # unique dates
+            "duplicate dates": dataset[columns_name]
+            .duplicated()
+            .sum(),  # total duplicate dates
+        }
 
-        else:
-            column_summary = {
-                "Company Ticker": dataset["Ticker"].iat[
-                    0
-                ],  # for understanding which company dataset is being analyzed
-                "Name of column": dataset[columns_name].name,
-                "Size of column": dataset[
-                    columns_name
-                ].size,  # including missing values
-                "Data Type of column": dataset[
-                    columns_name
-                ].dtypes,  # returns data type of the column
-                "Missing values": dataset[columns_name]
-                .isna()
-                .sum(),  # returns missing values count
-                "Total duplicate dates": dataset[columns_name]
-                .duplicated()
-                .sum(),  # total duplicate dates
-            }
+        # checking the number of weekdays and weekends in the date column 0-6 (where 5 and 6 are Saturday and Sunday)
+        weekend = dataset[columns_name].dt.day_of_week >= 5
+        column_summary["Weekends"] = weekend.sum()
+        column_summary["Weekdays"] = (~weekend).sum()
 
-        return column_summary
+    else:
+        column_summary = {
+            "Company Ticker": dataset["Ticker"].iat[
+                0
+            ],  # for understanding which company dataset is being analyzed
+            "Name of column": dataset[columns_name].name,
+            "Size of column": dataset[
+                columns_name
+            ].size,  # including missing values
+            "Data Type of column": dataset[
+                columns_name
+            ].dtypes,  # returns data type of the column
+            "Missing values": dataset[columns_name]
+            .isna()
+            .sum(),  # returns missing values count
+            "Total duplicate dates": dataset[columns_name]
+            .duplicated()
+            .sum(),  # total duplicate dates
+        }
 
-    except (TypeError, ValueError, IndexError, KeyError) as e:
-        print(f"Unexpected Error Occurred : {e}")
-
-        return None
-
+    return column_summary
 
 # %%
 def get_missing_values(
     dataset: pd.DataFrame, converted_dataset: pd.DataFrame
-) -> pd.DataFrame | None:
+) -> pd.DataFrame:
     """
     Generates a dataframe to verify if creation of missing value due to standardization(if any).
 
@@ -391,34 +370,32 @@ def get_missing_values(
 
     combined_dataset = None
 
-    try:
-        initial_missing = pd.Series(
-            dataset.isna().sum()
-        )  # series which returns missing values before conversion
 
-        final_missing = pd.Series(
-            converted_dataset.isna().sum()
-        )  # series which returns missing values before conversion
+    initial_missing = pd.Series(
+        dataset.isna().sum()
+    )  # series which returns missing values before conversion
 
-        combined_dataset = pd.concat([initial_missing, final_missing], axis=1)
+    final_missing = pd.Series(
+        converted_dataset.isna().sum()
+    )  # series which returns missing values before conversion
 
-        combined_dataset.columns = [
-            "Before_Conversion",
-            "After_Conversion",
-        ]  # naming columns accordingly
+    combined_dataset = pd.concat([initial_missing, final_missing], axis=1)
 
-        combined_dataset["Difference"] = (
-            combined_dataset["After_Conversion"] - combined_dataset["Before_Conversion"]
-        )  # calculating missing difference
+    combined_dataset.columns = [
+        "Before_Conversion",
+        "After_Conversion",
+    ]  # naming columns accordingly
 
-    except Exception as e:
-        print(f"Unexpected Error Occurred : {e}")
-        return None
+    combined_dataset["Difference"] = (
+        combined_dataset["After_Conversion"] - combined_dataset["Before_Conversion"]
+    )  # calculating missing difference
+
     return combined_dataset
 
-
 # %%
-def structure_validation(dataset: pd.DataFrame) -> bool:
+def structure_validation(
+    dataset: pd.DataFrame
+    ) -> bool:
     """
     Validates a dataset after standardization.
 
@@ -434,14 +411,6 @@ def structure_validation(dataset: pd.DataFrame) -> bool:
     """
     validate_dataframe(dataset)
 
-    # the below variables are the required validation test a dataset must pass
-    # req_cols = ['Close', 'High', 'Low', 'Open', 'Volume', 'Ticker', 'Date'] # these are required in this stock analysis in any order
-
-    # if set(req_cols).issubset(dataset.columns):
-    #    print('The required columns are available in the dataset')
-    # else:
-    #    print('Required Columns are missing')
-
     req_cols = {"Close", "High", "Low", "Open", "Volume", "Ticker", "Date"}
     missing_cols = req_cols - set(dataset.columns)
 
@@ -450,36 +419,36 @@ def structure_validation(dataset: pd.DataFrame) -> bool:
         return False
     print("All columns are available")
 
-    try:
-        if not pd.api.types.is_datetime64_any_dtype(dataset["Date"]):
-            print(f"The Date Column has failed")
-            return False
-        print("The Date column has passed")
 
-        # Price validation (Allows both float and int types)
-        price_cols = ["Close", "High", "Low", "Open", "Volume"]
+    if not pd.api.types.is_datetime64_any_dtype(dataset["Date"]):
+        print(f"The Date Column has failed")
+        return False
+    print("The Date column has passed")
 
-        if not all(pd.api.types.is_numeric_dtype(dataset[col]) for col in price_cols):
-            print(f"The Price Columns has failed")
-            return False
-        print("Price Columns has passed! ")
+    # Price validation (Allows both float and int types)
+    price_cols = ["Close", "High", "Low", "Open", "Volume"]
 
-        # ticker(string) validation
-        if not pd.api.types.is_string_dtype(dataset["Ticker"]):
-            print("ticker has failed validation")
-            return False
+    if not all(pd.api.types.is_numeric_dtype(dataset[col]) for col in price_cols):
+        print(f"The Price Columns has failed")
+        return False
+    print("Price Columns has passed! ")
+
+    # ticker(string) validation
+    if not pd.api.types.is_string_dtype(dataset["Ticker"]):
+        print("ticker has failed validation")
+        return False
+    else:
         print(f"The Ticker Column has passed")
-
-        print("The Dataset has passed the validation")
-        return True
-
-    except Exception as e:
-        print(f"Unexpected Error : {e}")
-        raise
+    
+    print("The Dataset has passed the validation")
+    return True
+    
 
 
 # %%
-def validate_dates(dataset: pd.DataFrame) -> dict:
+def validate_dates(
+    dataset: pd.DataFrame
+    ) -> dict:
     """
     Generates a dictionary on validation of dates column.
 
@@ -521,31 +490,30 @@ def validate_dates(dataset: pd.DataFrame) -> dict:
 
     return valid_summary
 
-
 # %%
-# saves file in the processed folder after validating the dataset
-def save_processed(dataset: pd.DataFrame) -> bool:
-    """
-    Saves the given dataset in the 'processed' folder.
+def save_processed(
+        dataset: pd.DataFrame
+        ) -> bool:
 
-    Args:
-            dataset (pd.DataFrame): A pandas dataframe .
+        """Saves the given dataset in the 'processed' folder.(updated with pathlib)
 
-    Raises:
-            EmptyDataError: If the provided dataset is empty
-            TypeError : If any of the args is not pandas dataframe
-    Returns:
-            dict: A dictionary containing metadata of the 'Dates' column
+        Args:
+                dataset (pd.DataFrame): A pandas dataframe .
 
-    """
-    validate_dataframe(dataset)
+        Raises:
+                EmptyDataError: If the provided dataset is empty
+                TypeError : If any of the args is not pandas dataframe
+        Returns:
+                dict: A dictionary containing metadata of the 'Dates' column
 
-    try:
+        """
+        validate_dataframe(dataset)
+
         # folder path
-        folder_path = f"{PROCESSED_PATH}/yahoo_finance"
+        folder_path = Path(PROCESSED_PATH) / "yahoo_finance"
 
-        # creating directory
-        os.makedirs(folder_path, exist_ok=True)
+        # creating directory (updated with pathlib)
+        folder_path.mkdir(parents=True,exist_ok=True)
 
         # obtain the ticker name from dataset
         ticker = dataset["Ticker"].iloc[0]
@@ -553,20 +521,14 @@ def save_processed(dataset: pd.DataFrame) -> bool:
         # name the file with with ticker in prefix
         filename = f"{ticker}.csv"
 
-        # join the path
-        save_file = os.path.join(folder_path, filename)
+        # join the path (updated with pathlib)
+        save_file = folder_path / filename
 
         dataset.to_csv(save_file, mode="x", index=False)
 
         print(f"The file {filename} has been saved!")
 
         return True
-
-    except Exception as e:
-        print(f"Unexpected Error Occurred : {e}")
-
-        return False
-
 
 # %%
 def pipeline() -> str:
@@ -578,13 +540,8 @@ def pipeline() -> str:
     """
 
     logging.info("Starting Pipeline")
-
-    access_list = [
-        file
-        for file in glob.glob(
-            f"{SECTOR_WISE_PATH}/*.csv",
-        )
-    ]  # change the path
+    
+    access_list = list(SECTOR_WISE_PATH.glob("*.csv"))
 
     saved_file_count = 0
 
@@ -622,6 +579,7 @@ def pipeline() -> str:
 
     return f"Saved {saved_file_count} in the processed folder out of {len(access_list)}"
 
-
 # %%
 # pipeline()
+
+
