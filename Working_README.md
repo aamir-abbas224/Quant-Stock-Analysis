@@ -16,6 +16,7 @@
 - [EDA findings and stuff](#eda-findings-and-stuff)
 - [more analysis were created on the way while eda to make it more informative and visualization after eda may not match with the planned document](#more-analysis-were-created-on-the-way-while-eda-to-make-it-more-informative-and-visualization-after-eda-may-not-match-with-the-planned-document)
 - [future](#future)
+- [installed](#installed)
 
 # Important notes and points for professional read me
 
@@ -144,6 +145,17 @@ variables :
 
 # more analysis were created on the way while eda to make it more informative and visualization after eda may not match with the planned document
 
+Never use mutable objects (list, dict, set) as default function arguments. Use None and initialize inside the function.
+
+
+
+
+
+
 # future 
 
 Quant and trading firms use C++ heavily for speed.
+
+# installed
+
+sql alchemy
