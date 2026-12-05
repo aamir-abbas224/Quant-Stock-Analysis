@@ -15,6 +15,7 @@
   - [formatting](#formatting)
 - [EDA findings and stuff](#eda-findings-and-stuff)
 - [more analysis were created on the way while eda to make it more informative and visualization after eda may not match with the planned document](#more-analysis-were-created-on-the-way-while-eda-to-make-it-more-informative-and-visualization-after-eda-may-not-match-with-the-planned-document)
+- [all function modifies the dataset than take copy of dataset(design choice)](#all-function-modifies-the-dataset-than-take-copy-of-datasetdesign-choice)
 - [future](#future)
 - [installed](#installed)
 
@@ -148,7 +149,7 @@ variables :
 Never use mutable objects (list, dict, set) as default function arguments. Use None and initialize inside the function.
 
 
-
+# all function modifies the dataset than take copy of dataset(design choice)
 
 
 
