@@ -9,16 +9,9 @@ from pandas.errors import EmptyDataError
 # %%
 PROJECT_ROOT = Path.cwd().parent
 
-nasdaq_csv = (
-    PROJECT_ROOT
-    / "data"
-    / "raw"
-    / "nasdaq_screener_1793773127340.csv"
-)
+nasdaq_csv = PROJECT_ROOT / "data" / "raw" / "nasdaq_screener_1793773127340.csv"
 
-nasdaq_df = pd.read_csv(
-    nasdaq_csv
-)
+nasdaq_df = pd.read_csv(nasdaq_csv)
 
 # %%
 nasdaq_df.groupby(
@@ -39,9 +32,9 @@ for st in nasdaq_df["Sector"]:
 # %%
 nasdaq_df.groupby("Sector").sample(n=1)
 
+
 # %%
 def get_sector_files(period: str, interval: str) -> None | int:
-    
     """Extracts sector wise datasets from specified interval and period with proper naming
 
     Returns:
@@ -50,15 +43,11 @@ def get_sector_files(period: str, interval: str) -> None | int:
 
     count = 0  # for keeping account of data collected
 
-        # new folder for sector wise data
-        # updated with pathlib
+    # new folder for sector wise data
+    # updated with pathlib
     full_path: Path = (
-            PROJECT_ROOT
-            / 'data'
-            / 'raw'
-            / 'yahoo_finance'
-            / 'sector_wise_csvs'
-            ) 
+        PROJECT_ROOT / "data" / "raw" / "yahoo_finance" / "sector_wise_csvs"
+    )
 
     # to make directory named 'sector_wise_csv'
     full_path.mkdir(parents=True, exist_ok=True)
@@ -87,9 +76,7 @@ def get_sector_files(period: str, interval: str) -> None | int:
 
         time.sleep(2)
 
-        data = yf.download(
-            ticker, period=period, interval=interval, auto_adjust=True
-        )
+        data = yf.download(ticker, period=period, interval=interval, auto_adjust=True)
 
         if data is None or data.empty:
             print("Data is not available")
@@ -105,7 +92,11 @@ def get_sector_files(period: str, interval: str) -> None | int:
 
 # %%
 def get_data_file(
-    ticker: str, period: str, interval: str, f_name: str, mode: Literal['w','x','a']  = 'x'
+    ticker: str,
+    period: str,
+    interval: str,
+    f_name: str,
+    mode: Literal["w", "x", "a"] = "x",
 ) -> pd.DataFrame:
     """Downloads historical stock data from Yahoo Finance and saves it as a CSV file.The mode can be changed as suitable
 
@@ -115,20 +106,13 @@ def get_data_file(
         interval (str): interval between two dates
         f_name (str): File Name
         mode (str): writing mode, by default 'x'
-        
+
     Returns:
         pd.DataFrame | None: saves dataframe in the specified path
     """
 
+    full_path: Path = PROJECT_ROOT / "data" / "raw" / "yahoo_finance"
 
-    full_path: Path = (
-        PROJECT_ROOT
-        / 'data'
-        / 'raw'
-        / 'yahoo_finance'
-        
-    ) 
-    
     # create a file inside "full_path"
     full_path.mkdir(parents=True, exist_ok=True)
 
@@ -146,50 +130,46 @@ def get_data_file(
         print("No data was found in ")
         raise EmptyDataError(f"The '{data}' dataset downloaded is empty")
 
-    data.to_csv(
-        raw_path, mode= mode
-    ) 
+    data.to_csv(raw_path, mode=mode)
     print(f"Data file named {file_name} has been saved !")
 
     return data
+
 
 # %%
 # extracting ticker symbols from the nasdaq csv file (this is not historical dataset and only be used for reference and tickers)
 # converted into helper function
 
-def get_tickers(
-    dataset: pd.DataFrame
-    )-> list:
+
+def get_tickers(dataset: pd.DataFrame) -> list:
 
     ticker_list = []
     for sym in dataset["Symbol"]:
         if isinstance(sym, str) and sym.strip():
             ticker_list.append(sym.strip())
-            
+
     return ticker_list
+
 
 # %%
 # extracting ticker symbols from the nasdaq csv file (this is not historical dataset and only be used for reference and tickers)
 # converted to helper function
-def get_names(
-    dataset: pd.DataFrame
-) -> list:
-    
+def get_names(dataset: pd.DataFrame) -> list:
+
     if dataset.empty:
-        raise EmptyDataError(f'The {dataset} provided is empty')
-    
+        raise EmptyDataError(f"The {dataset} provided is empty")
+
     name_list = []
-    
-    for sym,name in zip(dataset['Symbol'],dataset['Name']):
-        if isinstance(sym,str) and sym.strip():
+
+    for sym, name in zip(dataset["Symbol"], dataset["Name"]):
+        if isinstance(sym, str) and sym.strip():
             name_list.append(name)
-    
+
     return name_list
 
+
 # %%
-def download_datasets(
-    num: int
-):
+def download_datasets(num: int):
     """Downloads the specified number of datasets and saves by calling "get_data_file"
 
     Args:
@@ -197,21 +177,19 @@ def download_datasets(
     """
     ticker = get_tickers(nasdaq_df)
     filename = get_names(nasdaq_df)
-    
+
     for i in range(num):
         target_ticker = ticker[i]
         target_filename = filename[i]
 
         try:
             get_data_file(target_ticker, "5y", "1d", target_filename)
-            
+
         except Exception as e:
-            
             print(f"Failed to download {target_ticker}: {e}")
+
 
 # %%
 # run this only when needed
 """get_sector_files("5y", "1d")"""
 """download_datasets(20)"""
-
-
