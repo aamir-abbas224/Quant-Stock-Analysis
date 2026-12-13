@@ -1,0 +1,10 @@
+pandas==3.1.0
+numpy==2.4.6
+matplotlib==3.11.2
+seaborn==0.13.2
+yfinance==1.8.0
+scipy==1.17.1
+jupyterlab==4.6.5
+ipykernel==7.4.0
+ipympl==0.10.0
+black==26.10.1

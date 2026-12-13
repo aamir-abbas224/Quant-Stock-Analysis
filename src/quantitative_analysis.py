@@ -954,7 +954,6 @@ def calculate_rolling_volatility(
         ValueError: if duplicate dates are found
         EmptyDataError: if provided dataset is empty
 
-
     Returns:
         pd.DataFrame: a pandas dataframe with appended column with "VOL" in prefix with respect to period in suffix
     """
@@ -991,16 +990,15 @@ def calculate_rolling_volatility(
 # %%
 calculate_rolling_volatility(df).head()
 
+
 # %%
-
-
 def calculate_mdd(
     dataset: pd.DataFrame, date_column: str = "Date", close_column: str = "Close"
 ) -> float:
     """Calculates maximum drawdown of the dataset provided
 
     Args:
-        dataset (pd.DataFrame): _description_
+        dataset (pd.DataFrame): a pandas dataframef
         date_column (str, optional): a custom column name containing dates. Defaults to "Date".
         close_column (str, optional): a custom column name containing closing price. Defaults to 'Close'.
 
@@ -1018,9 +1016,9 @@ def calculate_mdd(
 
     column_avail_check(dataset, column_name=date_column)
 
-    column_avail_check(dataset, column_name=close_column)
-
     convert_date(dataset, date_column=date_column)
+
+    column_avail_check(dataset, column_name=close_column)
 
     duplicate_date_check(dataset, date_column=date_column)
 
@@ -1037,8 +1035,63 @@ def calculate_mdd(
 
 
 # %%
+def running_peak(
+    dataset: pd.DataFrame, date_column: str = "Date", close_column: str = "Close"
+) -> pd.DataFrame:
+    """Calculates and appends running peak on the dataset provided
+
+    Args:
+        dataset (pd.DataFrame): a pandas dataframe
+        date_column (str, optional): a custom column name containing dates. Defaults to "Date".
+        close_column (str, optional): a custom column name containing closing price. Defaults to 'Close'.
+
+    Raises:
+        MissingColumnsError: if provided columns are empty
+        TypeError: if dataset provided is not pandas dataframe
+        ValueError: if duplicate dates are found
+        EmptyDataError: if provided dataset is empty
+
+    Returns:
+        pd.DataFrame: appends running peak on the dataset provided
+    """
+
+    validate_dataframe(dataset)
+
+    column_avail_check(dataset, column_name=date_column)
+
+    convert_date(dataset, date_column=date_column)
+
+    column_avail_check(dataset, column_name=close_column)
+
+    duplicate_date_check(dataset, date_column=date_column)
+
+    if not check_monotonic(dataset, date_column=date_column):
+        dataset = make_monotonic_increasing(dataset, date_column=date_column)
+
+    dataset["Running Peak"] = dataset[close_column].cummax()
+
+    return dataset
 
 
+# %%
+running_peak(df)
+
+# %%
+calculate_mdd(df)
+
+# %% [markdown]
+# Maximum Drawdown (MDD)
+#
+# Maximum Drawdown measures the largest percentage decline in a stock's price from a previous peak to its subsequent lowest point. it also indicated us how severe the loss was. Recovery time tells us how long the stock took to recover from that loss.
+
+# %% [markdown]
+# - At 0%: Stock is at a new or previous peak.
+# - At -10%: Stock is 10% below its previous peak.
+# - At -30%: Stock is 30% below its previous peak.
+# - At -40%: Stock is 40% below its previous peak.
+
+
+# %%
 def drawdown_series(
     dataset: pd.DataFrame, date_column: str = "Date", close_column: str = "Close"
 ) -> pd.DataFrame:
@@ -1065,8 +1118,6 @@ def drawdown_series(
 
     column_avail_check(dataset, column_name=close_column)
 
-    convert_date(dataset, date_column=date_column)
-
     duplicate_date_check(dataset, date_column=date_column)
 
     if not check_monotonic(dataset, date_column=date_column):
@@ -1080,44 +1131,7 @@ def drawdown_series(
 
 
 # %%
-
-
-def running_peak(
-    dataset: pd.DataFrame, date_column: str = "Date", close_column: str = "Close"
-) -> pd.DataFrame:
-    """Calculates and appends running peak on the dataset provided
-
-    Args:
-        dataset (pd.DataFrame): a pandas dataframe
-        date_column (str, optional): a custom column name containing dates. Defaults to "Date".
-        close_column (str, optional): a custom column name containing closing price. Defaults to 'Close'.
-
-        Raises:
-            MissingColumnsError: if provided columns are empty
-            TypeError: if dataset provided is not pandas dataframe
-            ValueError: if duplicate dates are found
-            EmptyDataError: if provided dataset is empty
-
-            Returns:
-                pd.DataFrame: appends running peak on the dataset provided
-    """
-
-    validate_dataframe(dataset)
-
-    column_avail_check(dataset, column_name=date_column)
-
-    convert_date(dataset, date_column=date_column)
-
-    column_avail_check(dataset, column_name=close_column)
-
-    duplicate_date_check(dataset, date_column=date_column)
-
-    if not check_monotonic(dataset, date_column=date_column):
-        dataset = make_monotonic_increasing(dataset, date_column=date_column)
-
-    dataset["Running Peak"] = dataset[close_column].cummax()
-
-    return dataset
+drawdown_series(df).head()
 
 
 # %%
@@ -1163,15 +1177,4 @@ def recovery_time(
 
 
 # %%
-
-
-# %%
-
-
-# %%
-
-
-# %%
-
-
-# %%
+recovery_time(df)

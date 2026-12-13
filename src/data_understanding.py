@@ -20,9 +20,6 @@ nasdaq_df.groupby(
 ).size().reset_index()
 
 # %%
-
-
-# %%
 sector_type = set()
 
 for st in nasdaq_df["Sector"]:
@@ -110,7 +107,6 @@ def get_data_file(
     Returns:
         pd.DataFrame | None: saves dataframe in the specified path
     """
-
     full_path: Path = PROJECT_ROOT / "data" / "raw" / "yahoo_finance"
 
     # create a file inside "full_path"
