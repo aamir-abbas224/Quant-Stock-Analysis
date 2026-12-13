@@ -141,9 +141,6 @@ python -m pip install -r requirements.txt
 ```
 Or click **Code → Download ZIP** on GitHub and unzip it.
 
-```
-
-
 **2. Make a virtual environment**
 
 ```bash
