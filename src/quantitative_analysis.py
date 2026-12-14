@@ -2,19 +2,21 @@
 import sys
 
 sys.path.append("../src")
+import warnings
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
-from pathlib import Path
-import warnings
+
 from data_validation import (
-    validate_dataframe,
     check_monotonic,
     column_avail_check,
-    get_dataset,
     convert_date,
     duplicate_date_check,
-    validate_float_point,
+    get_dataset,
     make_monotonic_increasing,
+    validate_dataframe,
+    validate_float_point,
     validate_period,
 )
 
@@ -157,7 +159,7 @@ round(correlation_matrix(df), 3)
 
 
 # %%
-def calculate_adv(  #
+def calculate_adv(
     dataset: pd.DataFrame,
     period: list[int] | int | None = None,
     date_column: str = "Date",

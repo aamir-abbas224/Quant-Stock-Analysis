@@ -1,9 +1,10 @@
 # %%
 import time
-import pandas as pd
-import yfinance as yf
 from pathlib import Path
 from typing import Literal
+
+import pandas as pd
+import yfinance as yf
 from pandas.errors import EmptyDataError
 
 # %%

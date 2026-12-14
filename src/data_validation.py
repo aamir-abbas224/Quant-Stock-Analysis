@@ -1,9 +1,10 @@
 # %%
-import pandas as pd
-from pathlib import Path
 import logging
-from pandas.errors import EmptyDataError
+from pathlib import Path
 from typing import Literal
+
+import pandas as pd
+from pandas.errors import EmptyDataError
 
 # %%
 PROJECT_ROOT = Path.cwd().parent
@@ -136,8 +137,6 @@ def column_avail_check(
         raise MissingColumnsError(
             f"The {column_name} provided is missing in the dataset"
         )
-
-    return None
 
 
 # %%

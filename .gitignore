@@ -1,6 +1,8 @@
+
 # Python cache
 __pycache__/
 *.py[cod]
+*$py.class
 
 # IDE / Editor settings
 .vscode/
@@ -9,6 +11,7 @@ __pycache__/
 # Virtual environments
 .venv/
 venv/
+env/
 
 # Jupyter checkpoints
 .ipynb_checkpoints/
@@ -23,7 +26,30 @@ exports/*
 
 # Environment variables and secrets
 .env
+.env.*
+
+# Allow example environment configuration
+!.env.example
 
 # OS files
 .DS_Store
 Thumbs.db
+Desktop.ini
+
+# Miscellaneous
+commands.txt
+
+# Ruff
+.ruff_cache/
+
+# Pytest
+.pytest_cache/
+
+# Coverage
+.coverage
+htmlcov/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
