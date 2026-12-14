@@ -185,6 +185,7 @@ None of this is done yet.
 - Try simple models, starting with linear regression as a baseline and logistic regression for up or down tomorrow, with a proper time based train and test split
 - For easy viewing,show everything in a **Streamlit** app such as predictions , visualization and analysis metrics. 
 - Add `pytest` tests for the main calculations and clean up the code more.
+- Analysis of the `current stock` against another stock dataset.
 
 ---
 
