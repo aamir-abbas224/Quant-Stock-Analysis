@@ -53,3 +53,6 @@ htmlcov/
 build/
 dist/
 *.egg-info/
+
+# Black
+.black/
